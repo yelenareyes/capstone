@@ -1,0 +1,11 @@
+{
+  "yareyes@hawaii.edu": {
+    "password_hash": "scrypt:32768:8:1$flOcmjzTYJYyIFVd$ad1f9d3544af97bf7ce15f93a933d12e1a3e145089faa0a4b6bccf2dd5de6dc90cdd019e5e3eb26833c99d72ffbb16b8ce7228d346abffb86eae4592ac366827",
+    "cart": [
+      1
+    ],
+    "likes": [
+      1
+    ]
+  }
+}
