@@ -2,7 +2,11 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
-from mycontent import MENU, INFO, MODEL, build_system_prompt
+
+try:
+    from .mycontent import MENU, INFO, build_system_prompt # type: ignore
+except ImportError:
+    from mycontent import MENU, INFO, build_system_prompt  # type: ignore
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 client = OpenAI(
@@ -16,7 +20,7 @@ if not system_context.strip():
     system_context = build_system_prompt(MENU, INFO)
 messages = [{"role": "system", "content": system_context}]
 
-print("Welcome to the Aloha Bikes assistant! Type your message below. Type 'exit', 'quit', or 'bye' to end the conversation.")
+print("Welcome to the Hawaii Intern Tracker assistant! Type your message below. Type 'exit', 'quit', or 'bye' to end the conversation.")
 
 while True:
     user_text = input("You: ")

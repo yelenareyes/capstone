@@ -91,6 +91,24 @@ class SavedActionTests(unittest.TestCase):
         self.assertIn("Sample saved internship", html)
         self.assertIn("Remove from my list", html)
         self.assertIn("Email my internship list", html)
+        self.assertIn('href="/cart/email"', html)
+        self.assertIn("Use default email app", html)
+
+    def test_email_list_opens_gmail_compose_with_saved_internship(self):
+        self.users["student@example.com"]["cart"] = [1]
+
+        response = self.client.get("/cart/email")
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.location.startswith("https://mail.google.com/mail/?"))
+        self.assertIn("to=student@example.com", response.location)
+        self.assertIn("Sample%20saved%20internship", response.location)
+
+    def test_email_empty_cart_returns_to_cart(self):
+        response = self.client.get("/cart/email")
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/cart", response.location)
 
     def test_liked_page_displays_unlike_action(self):
         self.users["student@example.com"]["likes"] = [1]

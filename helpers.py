@@ -1,4 +1,3 @@
-"""helpers.py: small functions shared by the Flask app and the scraper."""
 import json
 from datetime import date, datetime
 from pathlib import Path

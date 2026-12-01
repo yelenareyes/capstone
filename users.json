@@ -7,5 +7,13 @@
     "likes": [
       1
     ]
+  },
+  "yelenaalexene@gmail.com": {
+    "password_hash": "scrypt:32768:8:1$3IzxZPqNBRm4vczr$0f4bc311e005f87e394e90ed764f3bfa667aa7272da61061a72a9a6a364d96e73b7e7057cc56dc7ceb6213211d4694bd18f3b73a0f7ca360b386c3840f0b4811",
+    "cart": [
+      6,
+      1
+    ],
+    "likes": []
   }
 }

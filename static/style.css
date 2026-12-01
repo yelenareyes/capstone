@@ -360,6 +360,12 @@ button:hover,
     margin-top: 1rem;
 }
 
+.button-light {
+    border-color: #aebdca;
+    background: #fff;
+    color: #202b3c;
+}
+
 .messages {
     width: min(1120px, calc(100% - 2rem));
     margin: 1rem auto 0;
