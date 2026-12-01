@@ -6,7 +6,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import helpers
 
-# load the .env file if python-dotenv is installed 
+# load the .env file if python-dotenv is installed (it's optional)
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -111,7 +111,7 @@ def home():
                            options=options, search_links=SEARCH_LINKS)
 
 
-# carts and likes
+# add to cart and likes
 
 @app.route("/cart")
 def cart_page():

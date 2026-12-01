@@ -1,2 +1,3 @@
-2026/11/23-11:00:49.799 74fc Creating DB C:\Users\YelenaReyes\Documents\GitHub\capstone\browser_profile\Default\Site Characteristics Database since it was missing.
-2026/11/23-11:00:49.868 74fc Reusing MANIFEST C:\Users\YelenaReyes\Documents\GitHub\capstone\browser_profile\Default\Site Characteristics Database/MANIFEST-000001
+2026/11/30-19:29:07.664 4444 Reusing MANIFEST C:\Users\YelenaReyes\Documents\GitHub\capstone\browser_profile\Default\Site Characteristics Database/MANIFEST-000001
+2026/11/30-19:29:07.664 4444 Recovering log #3
+2026/11/30-19:29:07.665 4444 Reusing old log C:\Users\YelenaReyes\Documents\GitHub\capstone\browser_profile\Default\Site Characteristics Database/000003.log 
