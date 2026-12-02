@@ -1,3 +1,7 @@
+# app.py: the main Flask app for the Hawaii Intern Tracker
+# December 4, 2026
+# Yelena, Kaumu, and Kadie
+
 import os
 from urllib.parse import quote
 
