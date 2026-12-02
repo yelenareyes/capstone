@@ -19,7 +19,7 @@ except ModuleNotFoundError:
 
 import helpers
 
-HANDSHAKE_URL = "https://app.joinhandshake.com/stu/postings"  # change if your school's path differs
+HANDSHAKE_URL ="name": "Handshake", "url": "https://app.joinhandshake.com/home", # Example URL, replace with actual LinkedIn URL
 PROFILE_DIR = "browser_profile"
 MAX_DETAIL_PAGES = 30   # how many individual posting pages to open for deadlines
 
