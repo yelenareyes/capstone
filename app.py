@@ -23,8 +23,8 @@ app.secret_key = os.getenv("SECRET_KEY", "dev-only-change-me")
 # links to each job site's search page
 SEARCH_LINKS = [
     {"name": "Handshake", "url": "https://app.joinhandshake.com/home"},
-    {"name": "LinkedIn", "url": "https://www.linkedin.com/jobs/search/?keywords=business%20intern&location=Hawaii"},
-    {"name": "Indeed", "url": "https://www.indeed.com/jobs?q=business+intern&l=Hawaii"},
+    {"name": "LinkedIn", "url": "https://www.linkedin.com/jobs/search-results/?keywords=Internship+jobs+hawaii"}    
+    
 ]
 
 
