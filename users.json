@@ -14,5 +14,14 @@
       1
     ],
     "likes": []
+  },
+  "kaumuclemente@icloud.com": {
+    "password_hash": "pbkdf2:sha256:1000000$Jf1AJ7gj3BW0daYf$23c0d05f14e85e47040c693d1dd5c79abc489a0c17e7dbd7b610f74a61fec02e",
+    "cart": [
+      8
+    ],
+    "likes": [
+      1
+    ]
   }
 }
