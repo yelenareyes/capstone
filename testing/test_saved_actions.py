@@ -119,6 +119,7 @@ class SavedActionTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Sample saved internship", html)
         self.assertIn("Unlike", html)
+        self.assertIn('action="/like/1"', html)
 
     def test_empty_cart_shows_empty_message(self):
         response = self.client.get("/cart")

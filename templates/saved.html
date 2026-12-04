@@ -36,7 +36,7 @@
                             <button class="button button-light" type="submit">Remove from my list</button>
                         </form>
                     {% else %}
-                        <form method="post" action="{{ url_for('toggle_like', internship_id=internship.id) }}">
+                        <form method="post" action="{{ url_for('like', internship_id=internship.id) }}">
                             <button class="button button-light" type="submit">Unlike</button>
                         </form>
                     {% endif %}

@@ -218,7 +218,7 @@ def register():
             flash("That email already has an account. Try logging in.")
         else:
             users[email] = {
-                "password_hash": generate_password_hash(password),
+                "password_hash": generate_password_hash(password, method="pbkdf2:sha256"),
                 "cart": [],
                 "likes": [],
             }
