@@ -280,21 +280,19 @@ def register():
 
         users = get_users()
 
-        users.append({
-            "username": username,
-            "password_hash": generate_password_hash(password)
-        })
-
-        save_users(users)
-
-        # Log the new user in automatically.
-        session.clear()
-        session["username"] = username
-        session["cart"] = []
-        session["likes"] = []
-
-        flash("Your account has been created!")
-        return redirect(url_for("home"))
+        if "@" not in email or len(password) < 6:
+            flash("Use a valid email and a password with at least 6 characters.")
+        elif email in users:
+            flash("That email already has an account. Try logging in.")
+        else:
+            users[email] = {
+                "password_hash": generate_password_hash(password, method="pbkdf2:sha256"),
+                "cart": [],
+                "likes": [],
+            }
+            save_users(users)
+            session["email"] = email
+            return redirect(url_for("home"))
 
     return render_template("register.html")
 

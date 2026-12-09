@@ -22,20 +22,11 @@ class AccountTests(unittest.TestCase):
         users = {}
 
         with patch.object(app_module, "get_users", return_value=users):
-            with patch.object(
-                app_module,
-                "generate_password_hash",
-                # This system Python lacks scrypt, so the test uses its supported PBKDF2 hash.
-                side_effect=lambda password: generate_password_hash(
-                    password,
-                    method="pbkdf2:sha256",
-                ),
-            ):
-                with patch.object(app_module, "save_users") as save_users:
-                    response = self.client.post(
-                        "/register",
-                        data={"email": "Student@Example.com", "password": "classroom123"},
-                    )
+            with patch.object(app_module, "save_users") as save_users:
+                response = self.client.post(
+                    "/register",
+                    data={"email": "Student@Example.com", "password": "classroom123"},
+                )
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, "/")
