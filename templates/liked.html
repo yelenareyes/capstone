@@ -1,0 +1,34 @@
+
+{% extends "base.html" %}
+{% from "_card.html" import card with context %}
+
+{% block title %}Liked Internships | Hawaiʻi Internship Tracker{% endblock %}
+
+{% block content %}
+<section class="saved-page">
+
+  <div class="saved-heading">
+    <span class="saved-eyebrow">YOUR FAVORITES</span>
+    <h1>Liked Internships</h1>
+    <p>Opportunities that caught your attention.</p>
+  </div>
+
+  <div class="saved-summary">
+    <span>Liked opportunities</span>
+    <strong>{{ internships|length }}</strong>
+  </div>
+
+  <section class="list">
+    {% for i in internships %}
+      {{ card(i) }}
+    {% else %}
+      <div class="saved-empty">
+        <h2>No favorites just yet.</h2>
+        <p>Like an internship while browsing to keep it here for later.</p>
+        <a class="btn primary" href="{{ url_for('home') }}">Browse internships</a>
+      </div>
+    {% endfor %}
+  </section>
+
+</section>
+{% endblock %}
