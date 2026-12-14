@@ -3,12 +3,18 @@ import json
 import re
 from html import unescape
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlsplit, urlunsplit
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 import helpers
 
 INTERNSHIP_TITLE = re.compile(r"\bintern(?:ship)?\b|\bco[\s-]?op\b", re.IGNORECASE)
+DEFAULT_BOARDS = [
+    ("Greenhouse", "Stripe", "stripe"),
+    ("Greenhouse", "Coinbase", "coinbase"),
+    ("Lever", "Palantir", "palantir"),
+    ("Ashby", "Notion", "Notion"),
+]
 
 
 def fetch_json(url):
@@ -94,6 +100,7 @@ def normalized_deadline(value):
 
 
 def _job_fields(provider, job):
+    remote = False
     if provider == "Greenhouse":
         location = (job.get("location") or {}).get("name", "")
         description = job.get("content", "")
@@ -110,10 +117,25 @@ def _job_fields(provider, job):
         description = job.get("descriptionPlain") or job.get("descriptionHtml", "")
         compensation = job.get("compensation") or ""
         url = job.get("jobUrl", "")
+        remote = (
+            job.get("isRemote") is True
+            or str(job.get("workplaceType") or "").casefold() == "remote"
+        )
     else:
         raise ValueError(f"Unsupported ATS provider: {provider}")
 
-    return str(location or ""), plain_text(description), compensation, url
+    if isinstance(location, dict):
+        location = location.get("name", "")
+    elif isinstance(location, list):
+        location = ", ".join(str(part) for part in location if part)
+
+    return (
+        plain_text(str(location or "")),
+        plain_text(description),
+        compensation,
+        url,
+        remote if provider == "Ashby" else False,
+    )
 
 
 def normalize_job(provider, company, job):
@@ -122,7 +144,7 @@ def normalize_job(provider, company, job):
     if not INTERNSHIP_TITLE.search(title):
         return None
 
-    location, description, compensation, url = _job_fields(provider, job)
+    location, description, compensation, url, remote = _job_fields(provider, job)
     if not url:
         raise ValueError(f"{provider} returned an internship without a posting URL: {title}")
 
@@ -130,7 +152,9 @@ def normalize_job(provider, company, job):
     return {
         "title": title,
         "company": company,
+        "location": location or "Location not listed",
         "island": guess_island(location),
+        "remote": remote or helpers.listing_region({"location": location}) == "remote",
         "major": guess_major(searchable_text),
         "season": guess_season(title),
         "paid": guess_paid(description, compensation),
@@ -196,15 +220,10 @@ def parse_board_spec(spec):
     return company, board
 
 
-def canonical_url(url):
-    parsed = urlsplit(url)
-    return urlunsplit((parsed.scheme, parsed.netloc, parsed.path.rstrip("/"), "", ""))
-
-
 def save_listings(new_items):
     existing = helpers.load_internships()
     known_urls = {
-        canonical_url(item["url"])
+        helpers.canonical_listing_url(item["url"])
         for item in existing
         if isinstance(item.get("url"), str) and item["url"]
     }
@@ -215,7 +234,7 @@ def save_listings(new_items):
     added = 0
 
     for item in new_items:
-        url_key = canonical_url(item["url"])
+        url_key = helpers.canonical_listing_url(item["url"])
         if url_key in known_urls:
             continue
         item["id"] = next_id
@@ -232,9 +251,12 @@ def save_listings(new_items):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Import public internship postings from Greenhouse, Lever, and Ashby.",
+        description=(
+            "Import public internship postings from Greenhouse, Lever, and Ashby. "
+            "With no board options, imports Stripe, Coinbase, Palantir, and Notion."
+        ),
         epilog=(
-            "Example: python ats_scraper.py "
+            "To use different boards: python ats_scraper.py "
             "--greenhouse 'Example Company=example' "
             "--lever 'Another Company=anothercompany' "
             "--ashby 'Third Company=thirdcompany'"
@@ -263,7 +285,7 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
-    configured_boards = [
+    requested_boards = [
         ("Greenhouse", spec)
         for spec in args.greenhouse
     ] + [
@@ -273,15 +295,19 @@ def main(argv=None):
         ("Ashby", spec)
         for spec in args.ashby
     ]
-    if not configured_boards:
-        parser.error("Configure at least one company board with --greenhouse, --lever, or --ashby.")
+    if requested_boards:
+        configured_boards = []
+        for provider, spec in requested_boards:
+            try:
+                company, board = parse_board_spec(spec)
+            except ValueError as error:
+                parser.error(f"--{provider.lower()}: {error}")
+            configured_boards.append((provider, company, board))
+    else:
+        configured_boards = DEFAULT_BOARDS
 
     listings = []
-    for provider, spec in configured_boards:
-        try:
-            company, board = parse_board_spec(spec)
-        except ValueError as error:
-            parser.error(f"--{provider.lower()}: {error}")
+    for provider, company, board in configured_boards:
         listings.extend(fetch_board(provider, company, board))
 
     save_listings(listings)

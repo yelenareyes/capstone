@@ -24,17 +24,6 @@ app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "change-this-secret-key")
 
 
-# Handshake is the only external search link; the ATS feeds are collected by
-# ats_scraper.py rather than opened as browser search pages.
-SEARCH_LINKS = [
-    {
-        "name": "Handshake",
-        "url": "https://uh.joinhandshake.com/",
-    },
-]
-
-
-
 def get_users():
     """Load users and support both old and new JSON formats."""
     users = helpers.load_json(helpers.USERS_FILE, [])
@@ -137,7 +126,8 @@ def home():
         "source": request.args.get("source", ""),
         "major": request.args.get("major", ""),
         "season": request.args.get("season", ""),
-        "island": request.args.get("island", ""),
+        "location": request.args.get("location", ""),
+        "region": request.args.get("region", "hawaii_remote"),
         "company": request.args.get("company", ""),
         "paid": request.args.get("paid", ""),
         "hide_passed": request.args.get("hide_passed") == "on",
@@ -156,16 +146,19 @@ def home():
             str(item.get("major", ""))
             for item in all_internships
             if item.get("major")
+            and str(item.get("major")).strip().casefold() != "unknown"
         }),
         "season": sorted({
             str(item.get("season", ""))
             for item in all_internships
             if item.get("season")
+            and str(item.get("season")).strip().casefold() != "unknown"
         }),
-        "island": sorted({
-            str(item.get("island", ""))
+        "location": sorted({
+            str(item.get("location") or item.get("island", ""))
             for item in all_internships
-            if item.get("island")
+            if item.get("location") or item.get("island")
+            if str(item.get("location") or item.get("island", "")).strip().casefold() != "unknown"
         }),
         "company": sorted({
             str(item.get("company", ""))
@@ -181,7 +174,6 @@ def home():
         internships=internships,
         filters=filters,
         options=options,
-        search_links=SEARCH_LINKS,
     )
 
 

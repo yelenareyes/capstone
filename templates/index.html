@@ -3,8 +3,8 @@
 
 {% block content %}
 <section class="hero">
-  <h1>Hawaiʻi internships, sorted by what closes first.</h1>
-  <p>Browse internship listings from Handshake and other saved sources.</p>
+  <h1>Find your next internship</h1>
+  <p>Start with Hawaiʻi, then explore remote and out-of-state opportunities.</p>
 
   <ul class="legend">
     <li class="urgent">Closes within 2 weeks</li>
@@ -13,17 +13,34 @@
     <li class="passed">Closed</li>
   </ul>
 
-  <p class="site-links">
-    Search on
-    {% for link in search_links %}
-      <a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.name }}</a>{{ ',' if not loop.last }}
-    {% endfor %}
-  </p>
 </section>
 
 <form class="filters" method="get" onchange="this.form.submit()">
+  <label>Location scope
+    <select name="region">
+      <option value="hawaii_remote" {{ 'selected' if filters.region == 'hawaii_remote' else '' }}>
+        Hawaiʻi + Remote/Online
+      </option>
+      <option value="hawaii" {{ 'selected' if filters.region == 'hawaii' else '' }}>
+        Hawaiʻi only
+      </option>
+      <option value="remote" {{ 'selected' if filters.region == 'remote' else '' }}>
+        Remote/Online only
+      </option>
+      <option value="out_of_state" {{ 'selected' if filters.region == 'out_of_state' else '' }}>
+        Out of state
+      </option>
+      <option value="unverified" {{ 'selected' if filters.region == 'unverified' else '' }}>
+        Location not listed
+      </option>
+      <option value="all" {{ 'selected' if filters.region == 'all' else '' }}>
+        All locations
+      </option>
+    </select>
+  </label>
+
   {% for field, label in [("source", "Source"), ("major", "Major"), ("season", "Season"),
-                          ("island", "Island"), ("company", "Company")] %}
+                          ("location", "Location"), ("company", "Company")] %}
     <label>{{ label }}
       <select name="{{ field }}">
         <option value="">All</option>

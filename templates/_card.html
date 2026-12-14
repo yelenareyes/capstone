@@ -19,9 +19,13 @@
     <h3>{{ i.title }}</h3>
     <p class="company">{{ i.company }}</p>
     <ul class="tags">
-      <li>{{ i.island }}</li>
-      <li>{{ i.season }}</li>
-      <li>{{ i.major }}</li>
+      <li>{{ i.location or i.island }}</li>
+      {% if i.season and i.season|trim|lower != "unknown" %}
+        <li>{{ i.season }}</li>
+      {% endif %}
+      {% if i.major and i.major|trim|lower != "unknown" %}
+        <li>{{ i.major }}</li>
+      {% endif %}
       <li>
         {% if i.paid is none %}
           Pay not listed

@@ -1,7 +1,7 @@
 import re
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
@@ -160,15 +160,10 @@ def scrape_handshake():
             context.close()
 
 
-def canonical_url(url):
-    parsed = urlsplit(url)
-    return urlunsplit((parsed.scheme, parsed.netloc, parsed.path.rstrip("/"), "", ""))
-
-
 def save_scraped(new_items):
     existing = helpers.load_internships()
     known_urls = {
-        canonical_url(item["url"])
+        helpers.canonical_listing_url(item["url"])
         for item in existing
         if item.get("url")
     }
@@ -179,7 +174,7 @@ def save_scraped(new_items):
     added = 0
 
     for item in new_items:
-        url_key = canonical_url(item["url"])
+        url_key = helpers.canonical_listing_url(item["url"])
         if url_key in known_urls:
             continue
         item["id"] = next_id

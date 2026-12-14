@@ -1,7 +1,9 @@
 """helpers.py: small functions shared by the Flask app and the scraper."""
 import json
+import re
 from datetime import date, datetime
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 BASE = Path(__file__).parent
 INTERNSHIPS_FILE = BASE / "internships.json"
@@ -36,6 +38,23 @@ def save_json(path, data):
         print(f"ERROR saving {path.name}: {error}")
         raise
 
+
+def canonical_listing_url(url):
+    """Remove tracking parameters while preserving identifiers such as Greenhouse gh_jid."""
+    parsed = urlsplit(url)
+    query = [
+        (key, value)
+        for key, value in parse_qsl(parsed.query, keep_blank_values=True)
+        if not key.lower().startswith("utm_")
+        and key.lower() not in {"searchid", "fbclid", "gclid", "mc_cid", "mc_eid"}
+    ]
+    return urlunsplit((
+        parsed.scheme,
+        parsed.netloc,
+        parsed.path.rstrip("/"),
+        urlencode(sorted(query)),
+        "",
+    ))
 
 
 def load_internships():
@@ -91,9 +110,23 @@ def sort_key(item):
 
 def matches(item, filters):
     """True if the internship passes every filter the user picked."""
-    for field in ["source", "major", "season", "island", "company"]:
+    for field in ["source", "major", "season", "company"]:
         selected = filters.get(field, "")
         if selected and str(item.get(field, "")) != selected:
+            return False
+
+    selected_location = filters.get("location", filters.get("island", ""))
+    location = item.get("location") or item.get("island", "")
+    if selected_location and str(location) != selected_location:
+        return False
+
+    selected_region = filters.get("region", "")
+    if selected_region and selected_region != "all":
+        region = listing_region(item)
+        if selected_region == "hawaii_remote":
+            if region not in {"hawaii", "remote"}:
+                return False
+        elif region != selected_region:
             return False
 
     paid_filter = filters.get("paid", "")
@@ -109,6 +142,39 @@ def matches(item, filters):
     return True
 
 
+def listing_region(item):
+    """Classify a listing by its stated work location without guessing from its employer."""
+    location = str(item.get("location") or "").strip()
+    island = str(item.get("island") or "").strip()
+    combined = f"{location} {island}".casefold()
+
+    if item.get("remote") is True or re.search(
+        r"\b(remote|online|virtual|work from home|work-from-home)\b",
+        combined,
+    ):
+        return "remote"
+
+    hawaii_islands = {
+        "big island",
+        "hawaii",
+        "kauai",
+        "maui",
+        "multiple",
+        "oahu",
+    }
+    if island.casefold() in hawaii_islands or re.search(
+        r"\b(hawaii|hawai[ʻ']i|honolulu|kapolei|oahu|maui|kauai|hilo|kona|"
+        r"pearl city|waipahu|kailua)\b|\bhi\b",
+        combined,
+    ):
+        return "hawaii"
+
+    if not location or location.casefold() in {"unknown", "location not listed"}:
+        return "unverified"
+
+    return "out_of_state"
+
+
 def filter_internships(internships, filters):
     """Add deadline labels, apply the selected filters, and sort the results."""
     results = []
@@ -122,6 +188,11 @@ def filter_internships(internships, filters):
         item.setdefault("major", "Unknown")
         item.setdefault("season", "Unknown")
         item.setdefault("island", "Unknown")
+        item.setdefault("location", item.get("island", "Unknown"))
+        if not item["location"] or str(item["location"]).strip().casefold() == "unknown":
+            item["location"] = item["island"]
+        if not item["location"] or str(item["location"]).strip().casefold() == "unknown":
+            item["location"] = "Location not listed"
         item.setdefault("paid", None)
         item.setdefault("deadline", "")
 

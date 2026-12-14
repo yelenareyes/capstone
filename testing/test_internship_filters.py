@@ -10,7 +10,7 @@ def make_internship(**changes):
     item = {
         "title": "Sample internship",
         "company": "Example Company",
-        "island": "Oahu",
+        "location": "Oahu",
         "major": "MIS",
         "season": "Summer",
         "paid": True,
@@ -38,7 +38,7 @@ class InternshipFilterTests(unittest.TestCase):
 
     def test_matches_selected_filter_values(self):
         item = make_internship()
-        fields = ["source", "major", "season", "island", "company"]
+        fields = ["source", "major", "season", "location", "company"]
 
         for field in fields:
             with self.subTest(field=field):
@@ -65,6 +65,21 @@ class InternshipFilterTests(unittest.TestCase):
         self.assertFalse(helpers.matches(unknown_item, {**self.filters, "paid": "yes"}))
         self.assertFalse(helpers.matches(unknown_item, {**self.filters, "paid": "no"}))
 
+    def test_location_scope_classifies_hawaii_remote_out_of_state_and_unknown(self):
+        hawaii = make_internship(location="Honolulu, HI", island="Unknown")
+        remote = make_internship(location="United States", remote=True, island="Unknown")
+        out_of_state = make_internship(location="New York, NY", island="Unknown")
+        unknown = make_internship(location="Location not listed", island="Unknown")
+
+        self.assertEqual(helpers.listing_region(hawaii), "hawaii")
+        self.assertEqual(helpers.listing_region(remote), "remote")
+        self.assertEqual(helpers.listing_region(out_of_state), "out_of_state")
+        self.assertEqual(helpers.listing_region(unknown), "unverified")
+        no_location_filter = {**self.filters, "location": ""}
+        self.assertTrue(helpers.matches(remote, {**no_location_filter, "region": "hawaii_remote"}))
+        self.assertFalse(helpers.matches(out_of_state, {**no_location_filter, "region": "hawaii_remote"}))
+        self.assertTrue(helpers.matches(out_of_state, {**no_location_filter, "region": "out_of_state"}))
+
     def test_hide_passed_filter_removes_past_deadlines(self):
         filters = {**self.filters, "hide_passed": True}
 
@@ -81,7 +96,7 @@ class InternshipFilterTests(unittest.TestCase):
             "source": "",
             "major": "",
             "season": "",
-            "island": "",
+            "location": "",
             "company": "",
             "paid": "",
             "hide_passed": False,
