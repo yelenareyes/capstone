@@ -72,7 +72,7 @@ class HomepageTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Find your next internship", html)
         self.assertIn("Hawaii MIS Internship", html)
-        self.assertEqual(html.count('class="internship-card '), 3)
+        self.assertEqual(html.count('class="listing '), 3)
 
     def test_homepage_omits_search_promo_but_keeps_handshake_source_labels(self):
         response = self.client.get("/")
@@ -92,6 +92,25 @@ class HomepageTests(unittest.TestCase):
         self.assertNotIn("can we run", html)
         self.assertIn("<h1>Find your next internship</h1>", html)
 
+    def test_homepage_does_not_show_outdated_sample_data_notice(self):
+        response = self.client.get("/")
+        html = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("Listings shown are sample data", html)
+
+    def test_filters_submit_only_when_apply_button_is_pressed(self):
+        response = self.client.get("/")
+        html = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('<form class="filters" method="get">', html)
+        self.assertNotIn("onchange=\"this.form.submit()\"", html)
+        self.assertIn(
+            '<button type="submit" class="btn primary">Apply filters</button>',
+            html,
+        )
+
     def test_major_filter_only_shows_matching_internships(self):
         response = self.client.get("/?major=MIS")
         html = response.get_data(as_text=True)
@@ -99,7 +118,7 @@ class HomepageTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Hawaii MIS Internship", html)
         self.assertNotIn("<h3>Finance Internship</h3>", html)
-        self.assertEqual(html.count('class="internship-card '), 2)
+        self.assertEqual(html.count('class="listing '), 2)
 
     def test_location_filter_matches_existing_island_records(self):
         response = self.client.get("/?location=Oahu")
@@ -211,7 +230,7 @@ class HomepageTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("Past MIS Internship", html)
-        self.assertEqual(html.count('class="internship-card '), 2)
+        self.assertEqual(html.count('class="listing '), 2)
 
     def test_paid_filter_shows_unpaid_internships(self):
         response = self.client.get("/?paid=no")
@@ -219,7 +238,7 @@ class HomepageTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("Finance Internship", html)
-        self.assertEqual(html.count('class="internship-card '), 1)
+        self.assertEqual(html.count('class="listing '), 1)
 
     def test_stylesheet_is_available(self):
         response = self.client.get("/static/style.css")
@@ -227,7 +246,7 @@ class HomepageTests(unittest.TestCase):
         response.close()
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(".internship-card.urgent", stylesheet)
+        self.assertIn(".listing.urgent", stylesheet)
 
 
 if __name__ == "__main__":

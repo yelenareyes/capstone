@@ -18,12 +18,19 @@
     <strong>{{ internships|length }}</strong>
   </div>
 
+  {% if internships %}
+    <div class="cart-email-actions">
+      <a class="btn primary" href="{{ url_for('email_cart') }}">Email my internship list</a>
+      <a class="btn ghost" href="{{ email_default_url }}">Use default email app</a>
+    </div>
+  {% endif %}
+
   <section class="list">
     {% for i in internships %}
       {{ card(i) }}
     {% else %}
       <div class="saved-empty">
-        <h2>Your cart is waiting.</h2>
+        <h2>Your cart is empty.</h2>
         <p>You haven't saved any internships yet. Explore opportunities and add the ones that interest you.</p>
         <a class="btn primary" href="{{ url_for('home') }}">Explore internships</a>
       </div>

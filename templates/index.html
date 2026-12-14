@@ -15,7 +15,7 @@
 
 </section>
 
-<form class="filters" method="get" onchange="this.form.submit()">
+<form class="filters" method="get">
   <label>Location scope
     <select name="region">
       <option value="hawaii_remote" {{ 'selected' if filters.region == 'hawaii_remote' else '' }}>
@@ -64,6 +64,7 @@
     Hide closed
   </label>
 
+  <button type="submit" class="btn primary">Apply filters</button>
   <a class="reset" href="{{ url_for('home') }}">Clear filters</a>
 </form>
 

@@ -56,14 +56,14 @@
 
       <form method="POST" action="{{ url_for('like', internship_id=i.id) }}">
         <button type="submit" class="btn ghost {{ 'on' if i.id|string in likes else '' }}">
-          {{ '♥ Liked' if i.id|string in likes else '♡ Like' }}
+          {{ '♥ Unlike' if i.id|string in likes else '♡ Like' }}
         </button>
       </form>
 
       {% if i.id|string in cart %}
         <form method="POST" action="{{ url_for('remove_from_cart', internship_id=i.id) }}">
           <button type="submit" class="btn ghost">
-            Remove from cart
+            Remove from my list
           </button>
         </form>
       {% else %}
