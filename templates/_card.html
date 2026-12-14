@@ -22,7 +22,15 @@
       <li>{{ i.island }}</li>
       <li>{{ i.season }}</li>
       <li>{{ i.major }}</li>
-      <li>{{ 'Paid' if i.paid else 'Unpaid' }}</li>
+      <li>
+        {% if i.paid is none %}
+          Pay not listed
+        {% elif i.paid %}
+          Paid
+        {% else %}
+          Unpaid
+        {% endif %}
+      </li>
     </ul>
     <p class="apply-by">
       {% if i.days_left is none %}

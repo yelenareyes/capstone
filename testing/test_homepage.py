@@ -27,7 +27,7 @@ SAMPLE_INTERNSHIPS = [
         "season": "Spring",
         "paid": False,
         "deadline": "2027-01-20",
-        "source": "LinkedIn",
+        "source": "Handshake",
         "url": "https://example.com/finance",
         "id": 2,
     },
@@ -73,6 +73,15 @@ class HomepageTests(unittest.TestCase):
         self.assertIn("Find your next internship", html)
         self.assertIn("Hawaii MIS Internship", html)
         self.assertEqual(html.count('class="internship-card '), 3)
+
+    def test_homepage_only_links_to_handshake_search(self):
+        response = self.client.get("/")
+        html = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Handshake", html)
+        self.assertNotIn("LinkedIn", html)
+        self.assertNotIn("Indeed", html)
 
     def test_major_filter_only_shows_matching_internships(self):
         response = self.client.get("/?major=MIS")

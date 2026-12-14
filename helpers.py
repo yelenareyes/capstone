@@ -97,9 +97,10 @@ def matches(item, filters):
             return False
 
     paid_filter = filters.get("paid", "")
-    if paid_filter == "yes" and not item.get("paid", False):
+    paid_value = item.get("paid")
+    if paid_filter == "yes" and paid_value is not True:
         return False
-    if paid_filter == "no" and item.get("paid", False):
+    if paid_filter == "no" and paid_value is not False:
         return False
 
     if filters.get("hide_passed") and item.get("status") == "passed":
@@ -121,7 +122,7 @@ def filter_internships(internships, filters):
         item.setdefault("major", "Unknown")
         item.setdefault("season", "Unknown")
         item.setdefault("island", "Unknown")
-        item.setdefault("paid", False)
+        item.setdefault("paid", None)
         item.setdefault("deadline", "")
 
         add_status(item)

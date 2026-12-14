@@ -24,19 +24,12 @@ app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "change-this-secret-key")
 
 
-# Search pages users can open when they want to find more internships.
+# Handshake is the only external search link; the ATS feeds are collected by
+# ats_scraper.py rather than opened as browser search pages.
 SEARCH_LINKS = [
     {
         "name": "Handshake",
         "url": "https://uh.joinhandshake.com/",
-    },
-    {
-        "name": "LinkedIn",
-        "url": "https://www.linkedin.com/jobs/search/?keywords=business%20intern&location=Hawaii",
-    },
-    {
-        "name": "Indeed",
-        "url": "https://www.indeed.com/jobs?q=business+intern&l=Hawaii",
     },
 ]
 

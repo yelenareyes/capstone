@@ -58,6 +58,13 @@ class InternshipFilterTests(unittest.TestCase):
         self.assertTrue(helpers.matches(unpaid_item, {**self.filters, "paid": "no"}))
         self.assertFalse(helpers.matches(paid_item, {**self.filters, "paid": "no"}))
 
+    def test_paid_filters_exclude_listings_with_unknown_pay(self):
+        unknown_item = make_internship(paid=None)
+
+        self.assertTrue(helpers.matches(unknown_item, {**self.filters, "paid": ""}))
+        self.assertFalse(helpers.matches(unknown_item, {**self.filters, "paid": "yes"}))
+        self.assertFalse(helpers.matches(unknown_item, {**self.filters, "paid": "no"}))
+
     def test_hide_passed_filter_removes_past_deadlines(self):
         filters = {**self.filters, "hide_passed": True}
 
