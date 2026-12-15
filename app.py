@@ -1,7 +1,9 @@
 """Flask application for the Hawaiʻi Internship Tracker."""
 
 import os
+import re
 from functools import wraps
+from urllib.parse import quote
 
 from dotenv import load_dotenv
 from flask import (
@@ -25,52 +27,78 @@ app.secret_key = os.getenv("SECRET_KEY", "change-this-secret-key")
 
 
 def get_users():
-    """Load users and support both old and new JSON formats."""
-    users = helpers.load_json(helpers.USERS_FILE, [])
+    """Load users as an email-keyed mapping from current or legacy JSON formats."""
+    data = helpers.load_json(helpers.USERS_FILE, {})
+    if isinstance(data, dict):
+        entries = data.items()
+    elif isinstance(data, list):
+        entries = (
+            (user.get("username") or user.get("email", ""), user)
+            for user in data
+            if isinstance(user, dict)
+        )
+    else:
+        return {}
 
-    if isinstance(users, dict):
-        user_list = []
+    users = {}
+    for identifier, details in entries:
+        email = str(identifier).strip().lower()
+        if not email:
+            continue
 
-        for username, details in users.items():
-            if isinstance(details, dict):
-                user = dict(details)
-                user.setdefault("username", username)
-                user_list.append(user)
+        if isinstance(details, dict):
+            user = dict(details)
+        elif isinstance(details, str):
+            user = {"password": details}
+        else:
+            continue
 
-            elif isinstance(details, str):
-                user_list.append({
-                    "username": username,
-                    "password": details
-                })
+        user.setdefault("username", email)
+        user.setdefault("cart", [])
+        user.setdefault("likes", [])
+        users[email] = user
 
-        return user_list
-
-    if isinstance(users, list):
-        return users
-
-    return []
-
+    return users
 
 
 def save_users(users):
-    """Save registered users to users.json."""
+    """Save users to users.json using the current email-keyed format."""
     helpers.save_json(helpers.USERS_FILE, users)
 
 
 def get_user(username):
-    """Find a user by username, ignoring capitalization."""
-    username = username.strip().lower()
+    """Find a user by email, ignoring capitalization and surrounding whitespace."""
+    email = str(username or "").strip().lower()
+    return get_users().get(email)
 
-    for user in get_users():
-        if user.get("username", "").strip().lower() == username:
-            return user
 
-    return None
+def current_user_email():
+    """Return the signed-in user's email from the current session."""
+    return str(session.get("email") or session.get("username") or "").strip().lower()
+
+
+def save_user_list(key, item_ids):
+    """Persist the current user's cart or likes to users.json."""
+    email = current_user_email()
+    users = get_users()
+    user = users.get(email)
+    if user is None:
+        return
+
+    user[key] = [
+        int(item_id) if str(item_id).isdigit() else str(item_id)
+        for item_id in item_ids
+    ]
+    save_users(users)
 
 
 def get_session_ids(key):
-    """Return saved internship IDs from the current browser session."""
-    ids = session.get(key, [])
+    """Return saved internship IDs from the session or signed-in user's record."""
+    if key in session:
+        ids = session[key]
+    else:
+        user = get_user(current_user_email())
+        ids = user.get(key, []) if user else []
 
     if not isinstance(ids, list):
         return []
@@ -83,7 +111,7 @@ def login_required(view_function):
 
     @wraps(view_function)
     def wrapped_view(*args, **kwargs):
-        if not session.get("username"):
+        if not current_user_email():
             flash("Please log in to access that feature.")
             return redirect(url_for("login"))
 
@@ -96,8 +124,8 @@ def login_required(view_function):
 def add_template_values():
     """Make login status and saved IDs available to every template."""
     return {
-        "logged_in": bool(session.get("username")),
-        "username": session.get("username"),
+        "logged_in": bool(current_user_email()),
+        "username": current_user_email(),
         "cart": get_session_ids("cart"),
         "likes": get_session_ids("likes"),
     }
@@ -117,6 +145,33 @@ def saved_items(saved_ids):
             matching_items.append(internship)
 
     return helpers.filter_internships(matching_items, {})
+
+
+def internship_list_body(internships):
+    """Build plain-text details for opening a prefilled email draft."""
+    return "\n\n".join(
+        f"{item['title']} — {item['company']}\n{item['url']}"
+        for item in internships
+    )
+
+
+def gmail_compose_url(email, internships):
+    """Create a Gmail compose URL without sending email on the user's behalf."""
+    subject = quote("My internship list", safe="")
+    recipient = quote(email, safe="@")
+    body = quote(internship_list_body(internships), safe="")
+    return (
+        "https://mail.google.com/mail/?view=cm&fs=1"
+        f"&to={recipient}&su={subject}&body={body}"
+    )
+
+
+def default_email_url(email, internships):
+    """Create a mailto link for users who prefer their system email app."""
+    subject = quote("My internship list", safe="")
+    recipient = quote(email, safe="@")
+    body = quote(internship_list_body(internships), safe="")
+    return f"mailto:{recipient}?subject={subject}&body={body}"
 
 
 @app.route("/")
@@ -182,7 +237,23 @@ def home():
 def cart_page():
     """Show internships added to the user's cart."""
     internships = saved_items(get_session_ids("cart"))
-    return render_template("cart.html", internships=internships)
+    return render_template(
+        "cart.html",
+        internships=internships,
+        email_default_url=default_email_url(current_user_email(), internships),
+    )
+
+
+@app.route("/cart/email")
+@login_required
+def email_cart():
+    """Open a prefilled Gmail draft containing the current cart."""
+    internships = saved_items(get_session_ids("cart"))
+    if not internships:
+        flash("Your cart is empty.")
+        return redirect(url_for("cart_page"))
+
+    return redirect(gmail_compose_url(current_user_email(), internships))
 
 
 @app.route("/liked")
@@ -204,6 +275,7 @@ def add_to_cart(internship_id):
         cart_ids.append(item_id)
 
     session["cart"] = cart_ids
+    save_user_list("cart", cart_ids)
     flash("Internship saved to your list.")
     return redirect(request.referrer or url_for("home"))
 
@@ -218,6 +290,7 @@ def remove_from_cart(internship_id):
     session["cart"] = [
         saved_id for saved_id in cart_ids if saved_id != item_id
     ]
+    save_user_list("cart", session["cart"])
 
     flash("Internship removed from your list.")
     return redirect(request.referrer or url_for("cart_page"))
@@ -238,6 +311,7 @@ def like(internship_id):
         flash("Added to liked internships.")
 
     session["likes"] = liked_ids
+    save_user_list("likes", liked_ids)
     return redirect(request.referrer or url_for("home"))
 
 
@@ -246,38 +320,41 @@ def like(internship_id):
 def register():
     """Create a user account."""
     if request.method == "POST":
-
-        # Accept either email or username from the form.
-        username = (
-            request.form.get("email", "") or
-            request.form.get("username", "")
+        email = (
+            request.form.get("email", "") or request.form.get("username", "")
         ).strip().lower()
-
         password = request.form.get("password", "")
 
-        if not username or not password:
-            flash("Enter both an email and password.")
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            flash("Enter a valid email address.")
             return render_template("register.html")
 
-        if get_user(username):
-            flash("That email is already registered.")
+        if not password or len(password) < 6:
+            flash("Use a password with at least 6 characters.")
             return render_template("register.html")
 
         users = get_users()
+        if email in users:
+            flash("That email is already registered.")
+            return render_template("register.html")
 
-        if "@" not in email or len(password) < 6:
-            flash("Use a valid email and a password with at least 6 characters.")
-        elif email in users:
-            flash("That email already has an account. Try logging in.")
-        else:
-            users[email] = {
-                "password_hash": generate_password_hash(password, method="pbkdf2:sha256"),
-                "cart": [],
-                "likes": [],
-            }
-            save_users(users)
-            session["email"] = email
-            return redirect(url_for("home"))
+        users[email] = {
+            "username": email,
+            "password_hash": generate_password_hash(
+                password,
+                method="pbkdf2:sha256",
+            ),
+            "cart": [],
+            "likes": [],
+        }
+        save_users(users)
+        session.clear()
+        session["email"] = email
+        session["username"] = email
+        session["cart"] = []
+        session["likes"] = []
+        flash("Your account has been created.")
+        return redirect(url_for("home"))
 
     return render_template("register.html")
 
@@ -317,10 +394,16 @@ def login():
             flash("Email or password is incorrect.")
             return render_template("login.html")
 
+        user_email = str(user.get("username") or username).strip().lower()
         session.clear()
-        session["username"] = user["username"]
-        session["cart"] = []
-        session["likes"] = []
+        session["username"] = user_email
+        session["email"] = user_email
+        session["cart"] = (
+            user.get("cart", []) if isinstance(user.get("cart"), list) else []
+        )
+        session["likes"] = (
+            user.get("likes", []) if isinstance(user.get("likes"), list) else []
+        )
 
         flash("You are logged in!")
         return redirect(url_for("home"))
@@ -330,10 +413,7 @@ def login():
 @app.route("/logout")
 def logout():
     """Log out the current user."""
-    session.pop("username", None)
-    session.pop("cart", None)
-    session.pop("likes", None)
-
+    session.clear()
     flash("You have been logged out.")
     return redirect(url_for("home"))
 

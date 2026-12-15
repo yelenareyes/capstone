@@ -18,6 +18,14 @@ class AccountTests(unittest.TestCase):
         self.assertIn('name="email"', html)
         self.assertIn('name="password"', html)
 
+    def test_login_page_does_not_render_session_assignments(self):
+        response = self.client.get("/login")
+        html = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('session["cart"]', html)
+        self.assertNotIn('session["likes"]', html)
+
     def test_register_saves_password_as_hash(self):
         users = {}
 
