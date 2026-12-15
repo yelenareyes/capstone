@@ -1,17 +1,22 @@
 {
-  "yareyes@hawaii.edu": {
-    "password_hash": "scrypt:32768:8:1$flOcmjzTYJYyIFVd$ad1f9d3544af97bf7ce15f93a933d12e1a3e145089faa0a4b6bccf2dd5de6dc90cdd019e5e3eb26833c99d72ffbb16b8ce7228d346abffb86eae4592ac366827",
-    "cart": [1],
-    "likes": [1]
-  },
-  "yelenaalexene@gmail.com": {
-    "password_hash": "scrypt:32768:8:1$3IzxZPqNBRm4vczr$0f4bc311e005f87e394e90ed764f3bfa667aa7272da61061a72a9a6a364d96e73b7e7057cc56dc7ceb6213211d4694bd18f3b73a0f7ca360b386c3840f0b4811",
-    "cart": [1],
-    "likes": []
-  },
   "kaumuclemente@icloud.com": {
     "password_hash": "pbkdf2:sha256:1000000$Jf1AJ7gj3BW0daYf$23c0d05f14e85e47040c693d1dd5c79abc489a0c17e7dbd7b610f74a61fec02e",
-    "cart": [8],
-    "likes": [1]
+    "cart": [
+      8
+    ],
+    "likes": [
+      1
+    ],
+    "username": "kaumuclemente@icloud.com"
+  },
+  "yareyes@hawaii.edu": {
+    "username": "yareyes@hawaii.edu",
+    "password_hash": "pbkdf2:sha256:1000000$4z5vCFCJhW04bmUt$6a139c64745abfabe5c5ea614befe1804a181b6782f250a790eb2c6c7eae7d5f",
+    "cart": [
+      57
+    ],
+    "likes": [
+      57
+    ]
   }
 }

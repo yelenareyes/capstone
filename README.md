@@ -15,13 +15,9 @@ How it works:
 
 """app.py: the Flask backend. Run with:  python app.py"""
 
-How it works:
-1. A browser window opens. YOU log in with your school account (including Duo),
-   search for internships, scroll to load more, then press Enter in the terminal.
-   Playwright remembers the login in the "browser_profile" folder (no passwords in code).
-2. The script reads the page, finds every posting link, and pulls out the details.
-3. Postings with no deadline on the list page get their own page opened to find it.
-4. New postings are saved into internships.json.
+5. The user can then scroll through the different 54 internships scraped from up to five differnet platforms.
+6. The user may explore through sorting and filtering features as well to go based on paid, unpaid, location, type of internships, season, and company.
+7. The user adds internships to their liked list for those they are curious about and can then add to cart if they believe they want to see it through further and apply through the link directly on the website.
 
 
 
