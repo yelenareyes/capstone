@@ -1,3 +1,3 @@
-2026/12/09-10:13:48.083 b20c Reusing MANIFEST C:\Users\YelenaReyes\Documents\GitHub\capstone\browser_profile\Default\Sync Data\LevelDB/MANIFEST-000001
-2026/12/09-10:13:48.084 b20c Recovering log #3
-2026/12/09-10:13:48.086 b20c Reusing old log C:\Users\YelenaReyes\Documents\GitHub\capstone\browser_profile\Default\Sync Data\LevelDB/000003.log 
+2026/12/14-10:43:46.893 f11d31 Reusing MANIFEST /Users/romirey/Documents/GitHub/capstone/browser_profile/Default/Sync Data/LevelDB/MANIFEST-000001
+2026/12/14-10:43:46.915 f11d31 Recovering log #3
+2026/12/14-10:43:46.915 f11d31 Reusing old log /Users/romirey/Documents/GitHub/capstone/browser_profile/Default/Sync Data/LevelDB/000003.log 

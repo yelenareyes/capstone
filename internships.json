@@ -1754,5 +1754,89 @@
     "source": "Ashby",
     "url": "https://jobs.ashbyhq.com/notion/ea6f01b1-dda2-4b0f-b351-d3e7c5e9c9e9",
     "id": 162
+  },
+  {
+    "title": "Medical Technologist/Medical Laboratory Technician (MT/MLT), (DLS Big Island)",
+    "company": "Diagnostic Laboratory Services, Inc.",
+    "island": "Big Island",
+    "major": "Unknown",
+    "season": "Unknown",
+    "paid": null,
+    "deadline": "2026-12-17",
+    "source": "Handshake",
+    "url": "https://app.joinhandshake.com/jobs/11991387?searchId=7da8aeb0-81aa-4f93-9c04-024b1bec71c8",
+    "id": 163
+  },
+  {
+    "title": "Medical Laboratory Scientist (MLS, MT, MLT)",
+    "company": "Yale New Haven Health",
+    "island": "Unknown",
+    "major": "Unknown",
+    "season": "Unknown",
+    "paid": false,
+    "deadline": "2026-12-27",
+    "source": "Handshake",
+    "url": "https://app.joinhandshake.com/jobs/11257624",
+    "id": 164
+  },
+  {
+    "title": "Full-Tuition Medical School Scholarship – U.S. Navy HPSP",
+    "company": "U.S. Navy",
+    "island": "Unknown",
+    "major": "Unknown",
+    "season": "Unknown",
+    "paid": true,
+    "deadline": "2026-12-20",
+    "source": "Handshake",
+    "url": "https://app.joinhandshake.com/jobs/12026150",
+    "id": 165
+  },
+  {
+    "title": "Medical Laboratory Scientist (MLS, MT, MLT)",
+    "company": "Yale New Haven Health",
+    "island": "Unknown",
+    "major": "Unknown",
+    "season": "Unknown",
+    "paid": false,
+    "deadline": "2026-12-27",
+    "source": "Handshake",
+    "url": "https://app.joinhandshake.com/jobs/11257623",
+    "id": 166
+  },
+  {
+    "title": "Medical Laboratory Technologist or Medical Technologist",
+    "company": "Rush Memorial Hospital",
+    "island": "Unknown",
+    "major": "Unknown",
+    "season": "Unknown",
+    "paid": null,
+    "deadline": "2027-01-13",
+    "source": "Handshake",
+    "url": "https://app.joinhandshake.com/jobs/11933316",
+    "id": 167
+  },
+  {
+    "title": "Medical Laboratory Technician",
+    "company": "US Gov Early Careers",
+    "island": "Unknown",
+    "major": "Unknown",
+    "season": "Fall",
+    "paid": true,
+    "deadline": "2027-01-27",
+    "source": "Handshake",
+    "url": "https://app.joinhandshake.com/jobs/12098187",
+    "id": 168
+  },
+  {
+    "title": "Medical Laboratory Scientist/Technician",
+    "company": "Sanford Health",
+    "island": "Unknown",
+    "major": "Unknown",
+    "season": "Fall",
+    "paid": true,
+    "deadline": "2027-01-07",
+    "source": "Handshake",
+    "url": "https://app.joinhandshake.com/jobs/12158310",
+    "id": 169
   }
 ]
