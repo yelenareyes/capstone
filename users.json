@@ -13,10 +13,14 @@
     "username": "yareyes@hawaii.edu",
     "password_hash": "pbkdf2:sha256:1000000$4z5vCFCJhW04bmUt$6a139c64745abfabe5c5ea614befe1804a181b6782f250a790eb2c6c7eae7d5f",
     "cart": [
-      57
+      57,
+      24,
+      27
     ],
     "likes": [
-      57
+      57,
+      24,
+      27
     ]
   }
 }
