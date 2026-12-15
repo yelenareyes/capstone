@@ -1,152 +1,127 @@
-# Hawaiʻi Internship Tracker
+Hawaiʻi Internship Tracker
 
-A Flask web application for discovering internship opportunities in Hawaiʻi and beyond. It combines listings in `internships.json`, supports location and career filters, and lets users save opportunities to liked and application lists.
+This is a Flask web application that helps students find internships in Hawaiʻi and beyond. It collects listings from different platforms and allows users to filter opportunities, save liked internships, and create an application list.
 
-## Features
+Run the site:
 
-- Browse internship listings with source, company, major, season, location, and pay filters
-- Choose Hawaiʻi + remote, Hawaiʻi only, remote only, out-of-state, unverified, or all locations
-- Hide listings with passed deadlines
-- See deadline urgency with red, yellow, green, and closed labels
-- Create an account and log in with an email address
-- Save internships to a liked list and a cart/application list
-- Open each listing's original application page
-- Email an internship list through Gmail or a default mail application
-- Import listings with Handshake, Greenhouse, Lever, and Ashby tools
+In a terminal, from the capstone folder:
 
-## Technology
-
-- Python 3
-- Flask
-- Jinja templates
-- JSON-based storage
-- Python standard library
-- Beautiful Soup and Playwright for Handshake collection
-
-## Setup
-
-From the project folder:
-
-```bash
+bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-```
-
-On macOS, activate the environment with:
-
-```bash
-source .venv/bin/activate
-```
-
-For the Handshake browser scraper, install Chromium once:
-
-```bash
-playwright install chromium
-```
-
-## Configuration
-
-The app loads environment variables from a `.env` file. Set a strong Flask secret key before using it publicly:
-
-```dotenv
-SECRET_KEY=replace-this-with-a-long-random-secret
-```
-
-The app has a development fallback secret, but it should not be used in production. Login and saved-list data are stored in `users.json`; internship records are stored in `internships.json`.
-
-## Run the Website
-
-```bash
-python app.py
-```
-
-Or use the Flask CLI:
-
-```bash
 python -m flask --app app run --debug --port 5001
-```
 
-Open <http://127.0.0.1:5001>. If that port is already in use, choose another port, such as `5002`:
+Open http://127.0.0.1:5001. Keep the terminal open while you use the site, and press Ctrl+C to stop it. If the port is already in use, try 5002 or another available port.
 
-```bash
-python -m flask --app app run --debug --port 5002
-```
+How to use the site:
 
-Press `Ctrl+C` to stop the server.
+1. Create an account with a valid email and a password of at least 6 characters, or log in to an existing account.
 
-## Using the Site
+2. Browse and filter internships.
 
-1. Register or log in with a valid email address and a password of at least six characters.
-2. Apply filters and use **Clear filters** to reset the search.
-3. Open an original posting to review and apply.
-4. Use **Like** to save an opportunity to the liked page.
-5. Use **Add to cart** to add it to the application list.
-6. Open **Cart** to email the saved list through Gmail or the system mail application.
+Location scope: Hawaiʻi + Remote/Online, Hawaiʻi only, Remote/Online only, Out of state, Location not listed, or All locations  
+Source: the platform where the posting came from  
+Major: MIS, Marketing, Finance, Accounting, Real Estate, International Business, or another listed major  
+Season: Summer, Fall, Spring, or a recorded season  
+Location and Company: narrow the results to a specific location or employer  
+Pay: paid only, unpaid only, or paid and unpaid listings  
+Hide closed: removes listings with passed deadlines
 
-Deadline labels mean:
+Click Apply filters to update the results or Clear filters to start over.
 
-- **Red:** closes within 14 days
-- **Yellow:** closes within 45 days
-- **Green:** closes later
-- **Closed:** the deadline has passed
-- **No deadline listed:** no verified deadline is available
+3. Check deadlines.
 
-## Import Internship Listings
+- Red: closes within 2 weeks
+- Yellow: closes within 6 weeks
+- Green: closes later
+- Closed: the deadline has passed
+- No deadline listed: a deadline has not been verified
 
-### Handshake
+Listings are sorted with the earliest upcoming deadlines first.
 
-Run the browser-assisted scraper:
+4. Save internships.
 
-```bash
+View posting opens the original listing. Like saves the internship to the user's Liked page. Add to cart saves it to the user's Cart, which can be used as an application list.
+
+5. Email the internship list.
+
+Open Cart in the top menu. Choose Email my internship list to open a Gmail draft, or Use default email app to open the system email application. Review the draft and press Send.
+
+How it works:
+
+1. The Flask app reads internship records from internships.json.
+
+2. The app adds deadline status, filters the listings, and displays matching results in the browser.
+
+3. Users create accounts with an email and password. User accounts and saved internship IDs are stored in users.json.
+
+4. The Handshake scraper opens a browser and allows the user to sign in, search, and scroll through listings. The script gathers postings and adds only new listings to internships.json.
+
+5. The ATS scraper imports public internship listings from supported Greenhouse, Lever, and Ashby boards.
+
+6. Each listing is linked directly to its original posting so that users can review and apply themselves.
+
+Team
+
+This is a group project for the Hawaiʻi Internship Tracker.
+
+Project files:
+
+- app.py: Flask website, filters, account pages, liked list, and cart
+- helpers.py: JSON reading/writing, deadline labels, sorting, location classification, and filters
+- scraper.py: Handshake browser-assisted listing collection
+- ats_scraper.py: Greenhouse, Lever, and Ashby listing collection
+- internships.json: internship records
+- users.json: registered users and saved cart/liked IDs
+- templates/: page templates
+- static/style.css: website styles
+- testing/: unit and Flask tests
+- requirements.txt: Python packages
+
+Setup:
+
+Open the project folder in VS Code's terminal and run:
+
+pip install -r requirements.txt
+
+If you plan to use the Handshake scraper, install the Playwright browser once:
+
+playwright install chromium
+
+Run the website:
+
+python app.py
+
+Run the Handshake scraper:
+
 python scraper.py
-```
 
-A browser will open on Handshake. Sign in and search yourself, then scroll to load the listings. Return to the terminal and press Enter. The scraper saves only postings that are not already in `internships.json`.
+A browser opens and the user logs in themselves, searches for internships, and scrolls to load the results. Return to the terminal and press Enter to save the listings.
 
-### Greenhouse, Lever, and Ashby
+Import from Greenhouse, Lever, or Ashby:
 
-The default ATS import retrieves internships from configured Stripe, Coinbase, Palantir, and Notion boards:
-
-```bash
 python ats_scraper.py
-```
 
-Import specific boards instead:
+The default ATS command imports listings from configured public boards. To use specific boards:
 
-```bash
-python ats_scraper.py \
-  --greenhouse "Example Company=example" \
-  --lever "Another Company=anothercompany" \
-  --ashby "Third Company=thirdcompany"
-```
+python ats_scraper.py --greenhouse "Example Company=example" --lever "Another Company=anothercompany" --ashby "Third Company=thirdcompany"
 
-The ATS scraper also removes duplicate listings by canonical posting URL and appends new records to `internships.json`.
+Configuration:
 
-## Tests
+The app loads environment variables from a .env file. Add a long, random Flask secret key:
 
-Run the test suite from the project folder:
+SECRET_KEY=replace-this-with-a-long-random-secret
 
-```bash
+The built-in development secret is not suitable for a public deployment.
+
+Testing:
+
 python -m unittest discover -s testing
-```
 
-## Project Files
+Important:
 
-- `app.py` - Flask routes, account handling, filtering, liked items, and cart
-- `helpers.py` - JSON loading, deadline labels, sorting, location classification, and filters
-- `scraper.py` - browser-assisted Handshake listing collection
-- `ats_scraper.py` - public Greenhouse, Lever, and Ashby API collection
-- `internships.json` - internship listing data
-- `users.json` - registered users and saved cart/liked IDs
-- `templates/` - Jinja HTML templates
-- `static/style.css` - site styles
-- `testing/` - unit and Flask test coverage
-- `requirements.txt` - Python dependencies
-
-## Data and Backup Notes
-
-- Keep `internships.json` and `users.json` in the project folder.
-- Back up both JSON files before changing or replacing data.
-- Scrapers append new records and do not overwrite existing listings.
-- Posting data should be verified before relying on it for applications.
+- Keep internships.json and users.json in the same folder as app.py and helpers.py.
+- Back up both JSON files before replacing or changing data.
+- Scrapers append new listings instead of replacing existing listings.
+- Posting details should be verified before applying.
